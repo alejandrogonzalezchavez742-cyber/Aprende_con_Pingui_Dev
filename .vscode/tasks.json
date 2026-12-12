@@ -1,0 +1,22 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Pingui Dev: servidor",
+            "type": "shell",
+            "command": "php artisan serve --port=8000",
+            "isBackground": true,
+            "group": { "kind": "build", "isDefault": true },
+            "presentation": { "reveal": "always", "panel": "dedicated" },
+            "runOptions": { "runOn": "folderOpen" },
+            "problemMatcher": []
+        },
+        {
+            "label": "Pingui Dev: tests",
+            "type": "shell",
+            "command": "php artisan test",
+            "group": "test",
+            "problemMatcher": []
+        }
+    ]
+}

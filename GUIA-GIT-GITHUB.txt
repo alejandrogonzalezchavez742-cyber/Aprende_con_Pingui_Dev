@@ -1,0 +1,252 @@
+=====================================================================
+               GUÍA RÁPIDA DE GIT Y GITHUB — APRENDE CON PINGUI DEV
+=====================================================================
+
+---------------------------------------------------------------------
+1. ¿QUÉ ES CADA COSA?
+---------------------------------------------------------------------
+GIT     -> Programa que se instala en tu computadora. Guarda el
+           historial de cambios de tu proyecto ("fotos" llamadas
+           commits) para que puedas volver atrás si algo se rompe.
+
+GITHUB  -> Página web (github.com) donde subes tu proyecto de Git.
+           Sirve como copia de seguridad en la nube, para trabajar
+           en equipo y para publicar tu código.
+
+Resumen: Git funciona en tu PC; GitHub es la "nube" donde lo subes.
+
+
+---------------------------------------------------------------------
+2. CONFIGURACIÓN INICIAL (solo una vez por computadora)
+---------------------------------------------------------------------
+Abre la terminal de VS Code (Ctrl + Ñ  o  Ver > Terminal) y escribe:
+
+    git config --global user.name "Tu Nombre"
+    git config --global user.email "tu-correo@ejemplo.com"
+    git config --global init.defaultBranch main
+
+Comprueba que quedó bien:
+
+    git config --list
+
+
+---------------------------------------------------------------------
+3. CONCEPTOS CLAVE
+---------------------------------------------------------------------
+Repositorio (repo) -> La carpeta del proyecto controlada por Git.
+Commit             -> Una "foto" guardada de tus cambios, con mensaje.
+Staging (área de preparación)
+                   -> Donde eliges QUÉ archivos entran en el próximo
+                      commit (con git add).
+Rama (branch)      -> Una línea de trabajo paralela. "main" es la
+                      principal; creas otras para probar cosas sin
+                      romper main.
+Remote (origin)    -> La copia del repo que está en GitHub.
+Push               -> Subir tus commits a GitHub.
+Pull               -> Bajar los cambios de GitHub a tu PC.
+Clone              -> Descargar un repo de GitHub por primera vez.
+Pull Request (PR)  -> En GitHub: pedir que los cambios de una rama
+                      se unan a main, para revisarlos antes.
+
+
+---------------------------------------------------------------------
+4. EMPEZAR A USAR GIT EN PINGUI DEV
+---------------------------------------------------------------------
+Dentro de la carpeta C:\Users\a17ju\pingui-dev:
+
+    git init                      (convierte la carpeta en repositorio)
+    git status                    (muestra qué archivos cambiaron)
+    git add .                     (prepara TODOS los archivos)
+    git commit -m "Primer commit: Aprende con Pingui Dev"
+
+¡IMPORTANTE! El archivo .gitignore ya excluye cosas que NUNCA deben
+subirse:
+    .env            -> contiene la APP_KEY y contraseñas
+    /vendor         -> dependencias de PHP (se reinstalan con composer)
+    /node_modules   -> dependencias de JS (se reinstalan con npm)
+    database.sqlite -> tu base de datos local
+
+Antes de tu primer commit, revisa con  git status  que .env NO
+aparezca en la lista.
+
+
+---------------------------------------------------------------------
+5. SUBIR EL PROYECTO A GITHUB (primera vez)
+---------------------------------------------------------------------
+Opción A — Desde la página web:
+  1. Entra a https://github.com y pulsa "New repository".
+  2. Nombre: pingui-dev. Elige "Private" si no quieres que sea
+     público. NO marques "Add a README" (ya tienes archivos).
+  3. Pulsa "Create repository" y copia la URL que te da.
+  4. En la terminal:
+
+       git remote add origin https://github.com/TU-USUARIO/pingui-dev.git
+       git branch -M main
+       git push -u origin main
+
+Opción B — Con GitHub CLI (ya lo tienes instalado: gh):
+
+       gh auth login                         (solo la primera vez)
+       gh repo create pingui-dev --private --source=. --push
+
+
+---------------------------------------------------------------------
+6. EL CICLO DE TODOS LOS DÍAS
+---------------------------------------------------------------------
+    git pull                      (1. trae lo último de GitHub)
+    ... trabajas en el código ...
+    git status                    (2. mira qué cambiaste)
+    git diff                      (3. ve los cambios línea por línea)
+    git add .                     (4. prepara los cambios)
+    git commit -m "mensaje claro" (5. guarda la foto)
+    git push                      (6. súbelo a GitHub)
+
+Consejo: haz commits pequeños y frecuentes. Un commit = un cambio
+con sentido ("Agrega buscador por subtema"), no "cambios varios".
+
+
+---------------------------------------------------------------------
+7. TRABAJAR CON RAMAS (recomendado)
+---------------------------------------------------------------------
+Para no romper main mientras pruebas algo nuevo:
+
+    git switch -c feat/modo-oscuro    (crea la rama y te cambia a ella)
+    ... trabajas, add, commit ...
+    git push -u origin feat/modo-oscuro
+
+Luego en GitHub aparece el botón "Compare & pull request".
+Revisas los cambios y pulsas "Merge" para unirlos a main.
+
+Después, en tu PC:
+
+    git switch main
+    git pull
+    git branch -d feat/modo-oscuro    (borra la rama ya unida)
+
+Ver ramas:              git branch
+Cambiar de rama:        git switch nombre-rama
+
+
+---------------------------------------------------------------------
+8. MENSAJES DE COMMIT (Conventional Commits)
+---------------------------------------------------------------------
+Formato:  tipo: descripción corta en presente
+
+    feat:     nueva funcionalidad   -> feat: agrega subida de imágenes
+    fix:      corrección de error   -> fix: corrige el slug duplicado
+    style:    diseño/formato        -> style: mejora la vista móvil
+    refactor: reorganizar código    -> refactor: extrae HtmlSanitizer
+    test:     tests                 -> test: cubre el login con límite
+    docs:     documentación         -> docs: agrega guía de Git
+    chore:    mantenimiento         -> chore: actualiza dependencias
+
+Regla de este proyecto: el autor de los commits eres TÚ. No se agregan
+asistentes de IA como autores ni co-autores (nada de líneas
+"Co-Authored-By" de IA).
+
+
+---------------------------------------------------------------------
+9. VER EL HISTORIAL
+---------------------------------------------------------------------
+    git log --oneline             (lista corta de commits)
+    git log --oneline --graph --all   (con ramas dibujadas)
+    git show abc1234              (qué cambió en ese commit)
+
+
+---------------------------------------------------------------------
+10. DESHACER COSAS (sin pánico)
+---------------------------------------------------------------------
+Descartar cambios de un archivo que aún NO agregaste:
+    git restore archivo.php
+
+Sacar un archivo del staging (después de git add):
+    git restore --staged archivo.php
+
+Cambiar el mensaje del ÚLTIMO commit (si aún no hiciste push):
+    git commit --amend -m "nuevo mensaje"
+
+Deshacer un commit que YA subiste (crea un commit que lo revierte,
+es la forma segura):
+    git revert abc1234
+
+Guardar cambios a medias para cambiar de rama:
+    git stash          (los guarda)
+    git stash pop      (los recupera)
+
+CUIDADO con estos (borran trabajo y no se puede recuperar fácil):
+    git reset --hard
+    git push --force
+
+
+---------------------------------------------------------------------
+11. DESCARGAR EL PROYECTO EN OTRA COMPUTADORA
+---------------------------------------------------------------------
+    git clone https://github.com/TU-USUARIO/pingui-dev.git
+    cd pingui-dev
+    composer install
+    npm install
+    copy .env.example .env
+    php artisan key:generate
+    php artisan migrate --seed
+    php artisan storage:link
+    npm run build
+    php artisan pingui:admin tu-correo@ejemplo.com
+    php artisan serve
+
+
+---------------------------------------------------------------------
+12. CONFLICTOS (cuando dos cambios chocan)
+---------------------------------------------------------------------
+Si al hacer  git pull  o un merge aparece "CONFLICT":
+  1. Abre el archivo en VS Code. Verás bloques así:
+        <<<<<<< HEAD
+        tu versión
+        =======
+        la otra versión
+        >>>>>>> main
+  2. VS Code muestra botones: "Accept Current", "Accept Incoming",
+     "Accept Both". Elige o edita a mano hasta que quede bien.
+  3. Borra las marcas <<<<<<< ======= >>>>>>> si quedaron.
+  4. Termina con:
+        git add .
+        git commit -m "fix: resuelve conflicto en ..."
+
+
+---------------------------------------------------------------------
+13. GIT DESDE VS CODE (sin escribir comandos)
+---------------------------------------------------------------------
+Icono de "Control de código fuente" en la barra izquierda
+(Ctrl + Shift + G):
+  - Ves los archivos cambiados; clic en uno = ver diferencias.
+  - "+" junto al archivo = git add.
+  - Escribe el mensaje arriba y pulsa "Commit" = git commit.
+  - "Sync Changes" = git pull + git push.
+  - Abajo a la izquierda ves la rama actual; clic para cambiarla.
+
+
+---------------------------------------------------------------------
+14. SEGURIDAD — NUNCA SUBAS
+---------------------------------------------------------------------
+  - El archivo .env (APP_KEY, contraseñas, claves de API).
+  - Contraseñas o tokens escritos dentro del código.
+  - La base de datos (database/database.sqlite).
+
+Si subiste un secreto por error: cámbialo de inmediato (nueva
+contraseña / nueva clave con  php artisan key:generate). Borrarlo del
+repo NO basta, porque sigue en el historial de Git.
+
+
+---------------------------------------------------------------------
+15. CHULETA (lo más usado)
+---------------------------------------------------------------------
+  git status                 ¿qué cambió?
+  git add .                  preparar todo
+  git commit -m "..."        guardar foto
+  git push                   subir a GitHub
+  git pull                   bajar de GitHub
+  git switch -c rama         nueva rama
+  git switch main            volver a main
+  git log --oneline          historial
+  git restore archivo        descartar cambios
+  git stash / stash pop      guardar cambios a medias
+=====================================================================
