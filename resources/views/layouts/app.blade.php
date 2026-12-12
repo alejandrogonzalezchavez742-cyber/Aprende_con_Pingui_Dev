@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f4f8fb">
     <meta name="description" content="@yield('description', 'Aprende con Pingui Dev: programación paso a paso, con temas y subtemas organizados.')">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
-    <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+    <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body>

@@ -6,13 +6,7 @@
     </g>
     <ellipse cx="220" cy="306" rx="215" ry="26" fill="#dcf0f8"/>
     <g transform="translate(186 214)"><g class="pingu">
-        <ellipse cx="34" cy="50" rx="26" ry="36" fill="#0f1e33"/>
-        <ellipse cx="34" cy="56" rx="17" ry="27" fill="#fff"/>
-        <circle cx="27" cy="34" r="4.5" fill="#fff"/><circle cx="42" cy="34" r="4.5" fill="#fff"/>
-        <circle cx="28.5" cy="35" r="2.2" fill="#0f1e33"/><circle cx="40.5" cy="33" r="2.2" fill="#0f1e33"/>
-        <path d="M28 41 L34 47 L40 41 Z" fill="#f2762e"/>
-        <path d="M22 86 q5 -6 11 0 Z M36 86 q5 -6 11 0 Z" fill="#f2762e"/>
-        <path d="M8 48 q-10 12 -2 26 q4 -12 4 -26 Z M60 48 q12 6 14 -8 q-8 2 -14 8 Z" fill="#0f1e33"/>
+        <image href="{{ asset('images/pingui.png') }}" x="6" y="-6" width="60" height="92" preserveAspectRatio="xMidYMax meet"/>
     </g></g>
     <g transform="translate(250 168)"><g class="huh">
         <path d="M0 0 h46 a10 10 0 0 1 10 10 v22 a10 10 0 0 1 -10 10 h-30 l-10 10 v-10 h-6 a10 10 0 0 1 -10 -10 v-22 a10 10 0 0 1 10 -10 z" fill="#fff" stroke="#0f1e33" stroke-width="2"/>
