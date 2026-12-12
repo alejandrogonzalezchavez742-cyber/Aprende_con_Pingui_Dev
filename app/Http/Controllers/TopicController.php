@@ -32,7 +32,8 @@ class TopicController extends Controller
             ->with('topic')
             ->whereIn('topic_id', $scopeIds)
             ->search($term)
-            ->latest('published_at')
+            ->oldest('published_at')
+            ->oldest('id')
             ->paginate(12)
             ->withQueryString();
 

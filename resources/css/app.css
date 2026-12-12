@@ -142,8 +142,8 @@
 .prose-pingui li + li { margin-top: .35em; }
 .prose-pingui li > p { margin: 0; }
 .prose-pingui blockquote { border-left: 4px solid var(--color-glacier); padding: .25em 0 .25em 1.1em; color: var(--color-ink-2); font-style: italic; }
-.prose-pingui code { font-family: var(--font-mono); font-size: .86em; background: var(--color-ice); border-radius: 6px; padding: .12em .38em; }
-.prose-pingui pre { font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; background: var(--color-ink); color: #e6f1fb; border-radius: 16px; padding: 1.1em 1.25em; overflow-x: auto; }
+.prose-pingui code { font-variant-ligatures: none; font-family: var(--font-mono); font-size: .86em; background: var(--color-ice); border-radius: 6px; padding: .12em .38em; }
+.prose-pingui pre { font-variant-ligatures: none; font-family: var(--font-mono); font-size: .88rem; line-height: 1.6; background: var(--color-ink); color: #e6f1fb; border-radius: 16px; padding: 1.1em 1.25em; overflow-x: auto; }
 .prose-pingui pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
 .prose-pingui mark { background: #ffe3b8; padding: 0 .15em; border-radius: 3px; }
 .prose-pingui hr { border: 0; border-top: 2px dashed var(--color-line); margin: 2em 0; }

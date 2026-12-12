@@ -83,4 +83,27 @@ class PublicSiteTest extends TestCase
             ->assertSee('width=device-width', false)
             ->assertSee('data-menu-toggle', false);
     }
+
+    public function test_topic_lists_lessons_in_course_order_oldest_first(): void
+    {
+        $topic = Topic::factory()->create();
+        $first = Post::factory()->for($topic)->create(['title' => 'Primera lección', 'published_at' => now()->subDays(3)]);
+        $second = Post::factory()->for($topic)->create(['title' => 'Segunda lección', 'published_at' => now()->subDays(2)]);
+        $third = Post::factory()->for($topic)->create(['title' => 'Tercera lección', 'published_at' => now()->subDay()]);
+
+        $this->get(route('topics.show', $topic))
+            ->assertSeeInOrder([$first->title, $second->title, $third->title]);
+    }
+
+    public function test_keep_learning_shows_the_next_lessons_first(): void
+    {
+        $topic = Topic::factory()->create();
+        $lessons = collect(range(1, 5))->map(fn (int $i) => Post::factory()->for($topic)->create([
+            'title' => "Lección número {$i}",
+            'published_at' => now()->subDays(10 - $i),
+        ]));
+
+        $this->get(route('posts.show', $lessons[2]))
+            ->assertSeeInOrder(['Sigue aprendiendo', 'Lección número 4', 'Lección número 5', 'Lección número 2', 'Lección número 1']);
+    }
 }

@@ -14,12 +14,19 @@ class PostController extends Controller
 
         $post->load('topic.parent', 'topic.children');
 
-        $related = Post::published()
+        // "Sigue aprendiendo": las lecciones que vienen después en el orden del curso;
+        // si es de las últimas, se completa con las anteriores.
+        $sameTopic = Post::published()
             ->where('topic_id', $post->topic_id)
             ->whereKeyNot($post->id)
-            ->latest('published_at')
-            ->take(4)
-            ->get(['id', 'title', 'slug', 'reading_minutes']);
+            ->oldest('published_at')
+            ->oldest('id')
+            ->get(['id', 'title', 'slug', 'reading_minutes', 'published_at']);
+
+        [$next, $previous] = $sameTopic->partition(fn (Post $other) => $other->published_at->gt($post->published_at)
+            || ($other->published_at->eq($post->published_at) && $other->id > $post->id));
+
+        $related = $next->concat($previous->reverse())->take(4)->values();
 
         return view('posts.show', compact('post', 'related'));
     }
