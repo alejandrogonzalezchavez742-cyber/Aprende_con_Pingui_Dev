@@ -6,9 +6,17 @@
             "type": "shell",
             "command": "php artisan serve --port=8000",
             "isBackground": true,
-            "group": { "kind": "build", "isDefault": true },
-            "presentation": { "reveal": "always", "panel": "dedicated" },
-            "runOptions": { "runOn": "folderOpen" },
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            },
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "runOptions": {
+                "runOn": "folderOpen"
+            },
             "problemMatcher": []
         },
         {
@@ -16,6 +24,16 @@
             "type": "shell",
             "command": "php artisan test",
             "group": "test",
+            "problemMatcher": []
+        },
+        {
+            "label": "Pingui Dev: publicar en GitHub Pages",
+            "type": "shell",
+            "command": "npm run build && php artisan pingui:publicar",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
             "problemMatcher": []
         }
     ]

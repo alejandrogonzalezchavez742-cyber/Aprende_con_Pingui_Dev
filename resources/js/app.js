@@ -103,3 +103,47 @@ if (picker) {
     input.addEventListener('input', renderPreview);
     renderPreview();
 }
+
+// ── Versión estática (GitHub Pages): buscador que funciona en el navegador ──
+// Solo se activa si la página la generó `php artisan pingui:publicar`.
+const staticBase = document.querySelector('meta[name="pingui-static"]')?.content;
+const resultsBox = document.querySelector('[data-search-results]');
+if (staticBase !== undefined && resultsBox) {
+    const params = new URLSearchParams(location.search);
+    const q = (params.get('q') || '').trim().slice(0, 100);
+    const tema = params.get('tema') || '';
+    const sub = params.get('sub') || '';
+    const input = document.querySelector('[data-search-page] input[name="q"]');
+    if (input) input.value = q;
+    const norm = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+    const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+
+    if (q) {
+        fetch(`${staticBase}/search-index.json`).then((r) => r.json()).then((index) => {
+            const terms = norm(q).split(/\s+/).filter(Boolean);
+            const found = index
+                .filter((p) => (!tema || p.root === tema) && (!sub || p.topic === sub))
+                .filter((p) => { const hay = norm(`${p.title} ${p.text}`); return terms.every((t) => hay.includes(t)); });
+
+            const scope = found.length && (tema || sub) ? ` en ${index.find((p) => p.root === tema)?.rootName ?? 'este tema'}` : '';
+            resultsBox.replaceChildren();
+            if (!found.length) {
+                resultsBox.append(el('div', 'empty', `No encontramos nada para «${q}». Prueba con otra palabra.`));
+                return;
+            }
+            resultsBox.append(el('p', 'mt-6 text-sm text-ink-2', `${found.length} ${found.length === 1 ? 'resultado' : 'resultados'} para «${q}»${scope}`));
+            const list = el('div', 'post-list');
+            for (const p of found.slice(0, 60)) {
+                const row = el('article', 'post-row');
+                const h3 = el('h3'); const a = el('a', '', p.title); a.href = p.url; h3.append(a);
+                row.append(h3);
+                if (p.excerpt) row.append(el('p', '', p.excerpt));
+                const meta = el('div', 'meta');
+                meta.append(el('span', 'tag', p.topicName), el('span', '', p.date), el('span', '', `· ${p.minutes} min de lectura`));
+                row.append(meta);
+                list.append(row);
+            }
+            resultsBox.append(list);
+        });
+    }
+}

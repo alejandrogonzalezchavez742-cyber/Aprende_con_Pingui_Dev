@@ -34,7 +34,7 @@ class TopicController extends Controller
             ->search($term)
             ->oldest('published_at')
             ->oldest('id')
-            ->paginate(12)
+            ->paginate((int) config('pingui.per_page', 12))
             ->withQueryString();
 
         return view('topics.show', compact('topic', 'posts', 'term', 'activeSub'));

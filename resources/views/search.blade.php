@@ -5,7 +5,9 @@
 @section('content')
     <div class="wrap max-w-3xl pt-10">
         <h1 class="text-3xl font-extrabold tracking-tight sm:text-4xl">Buscar</h1>
-        <x-search-form :action="route('search')" :value="$term" class="mt-5" />
+        <x-search-form :action="route('search')" :value="$term" class="mt-5" data-search-page />
+
+        <div data-search-results>
 
         @if ($posts === null)
             <p class="mt-6 text-ink-2">Escribe una palabra: por ejemplo <a class="underline" href="{{ route('search', ['q' => 'variables']) }}">variables</a> o <a class="underline" href="{{ route('search', ['q' => 'git']) }}">git</a>.</p>
@@ -20,5 +22,6 @@
             </div>
             {{ $posts->links() }}
         @endif
+        </div>
     </div>
 @endsection
