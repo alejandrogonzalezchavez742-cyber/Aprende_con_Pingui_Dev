@@ -22,7 +22,7 @@
             <div class="topic-grid">
                 @foreach ($topics as $topic)
                     <article class="topic-card">
-                        <div class="icon" aria-hidden="true">{{ $topic->icon ?: '🧊' }}</div>
+                        <div class="icon" aria-hidden="true"><x-topic-icon :topic="$topic" /></div>
                         <h3><a href="{{ route('topics.show', $topic) }}">{{ $topic->name }}</a></h3>
                         @if ($topic->description)
                             <p>{{ $topic->description }}</p>

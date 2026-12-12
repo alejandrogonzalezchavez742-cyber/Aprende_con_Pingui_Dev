@@ -4,7 +4,9 @@
     "type": "module",
     "scripts": {
         "build": "vite build",
-        "dev": "vite"
+        "dev": "vite",
+        "prebuild": "node resources/build/copy-devicons.mjs",
+        "predev": "node resources/build/copy-devicons.mjs"
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.0.0",
@@ -26,6 +28,7 @@
         "@tiptap/extension-placeholder": "^3.35.2",
         "@tiptap/extension-table": "^3.35.2",
         "@tiptap/pm": "^3.35.2",
-        "@tiptap/starter-kit": "^3.35.2"
+        "@tiptap/starter-kit": "^3.35.2",
+        "devicon": "^2.18.0"
     }
 }

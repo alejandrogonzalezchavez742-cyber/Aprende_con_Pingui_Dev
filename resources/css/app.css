@@ -33,6 +33,16 @@
 
 @layer components {
 .pingui-img { object-fit: contain; image-rendering: pixelated; }
+.topic-logo { width: 62%; height: 62%; object-fit: contain; }
+.icon-preview { @apply grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ice text-2xl; }
+.icon-preview img { width: 62%; height: 62%; object-fit: contain; }
+.icon-panel { @apply mt-3 flex flex-col gap-3 rounded-2xl border border-line bg-paper p-3; }
+.icon-panel[hidden] { display: none; }
+.icon-grid { @apply grid max-h-80 gap-1.5 overflow-y-auto; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
+.icon-option { @apply flex flex-col items-center gap-1.5 rounded-xl border border-transparent bg-snow p-2.5 text-[11px] text-ink-2 transition-colors; }
+.icon-option:hover, .icon-option[aria-selected="true"] { @apply border-glacier bg-ice text-ink; }
+.icon-option img { width: 32px; height: 32px; object-fit: contain; }
+.icon-option span { @apply w-full truncate text-center; }
 .igloo image { image-rendering: pixelated; }
 /* ───────────── Layout público ───────────── */
 .wrap { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }

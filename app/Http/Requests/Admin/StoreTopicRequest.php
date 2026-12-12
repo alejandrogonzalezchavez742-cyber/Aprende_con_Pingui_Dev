@@ -33,7 +33,16 @@ class StoreTopicRequest extends FormRequest
             'name' => ['required', 'string', 'min:2', 'max:80'],
             'slug' => ['nullable', 'string', 'max:100', 'alpha_dash', Rule::unique('topics', 'slug')->ignore($current?->id)],
             'description' => ['nullable', 'string', 'max:280'],
-            'icon' => ['nullable', 'string', 'max:8'],
+            // Un emoji (máx. 8 caracteres) o un logo de Devicon existente: "devicon:javascript"
+            'icon' => ['nullable', 'string', 'max:60', function (string $attribute, mixed $value, \Closure $fail) {
+                if (str_starts_with((string) $value, 'devicon:')) {
+                    if (Topic::validDevicon($value) === null) {
+                        $fail('Ese logo de Devicon no existe.');
+                    }
+                } elseif (mb_strlen((string) $value) > 8 || preg_match('/[<>"\'&]/', (string) $value)) {
+                    $fail('El icono debe ser un emoji o un logo elegido de la lista.');
+                }
+            }],
             'position' => ['nullable', 'integer', 'min:0', 'max:9999'],
             // Un subtema solo puede colgar de un tema raíz (un nivel de profundidad).
             'parent_id' => ['nullable', 'integer', Rule::exists('topics', 'id')->whereNull('parent_id')],

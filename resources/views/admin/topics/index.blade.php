@@ -16,7 +16,7 @@
         @foreach ($topics as $topic)
             <section class="rounded-3xl border border-line bg-snow">
                 <div class="flex flex-wrap items-center gap-3 p-5">
-                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-ice text-xl" aria-hidden="true">{{ $topic->icon ?: '🧊' }}</span>
+                    <span class="grid h-11 w-11 place-items-center rounded-xl bg-ice text-xl" aria-hidden="true"><x-topic-icon :topic="$topic" /></span>
                     <div class="min-w-0 flex-1">
                         <h2 class="text-lg font-bold">{{ $topic->name }}</h2>
                         <p class="text-sm text-muted">/temas/{{ $topic->slug }} · {{ $topic->posts_count }} publicaciones</p>

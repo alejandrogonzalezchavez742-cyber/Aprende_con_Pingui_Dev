@@ -46,6 +46,23 @@ class Topic extends Model
         return $query->whereNull('parent_id')->orderBy('position')->orderBy('name');
     }
 
+    /**
+     * Nombre del logo de Devicon si el icono es "devicon:<nombre>" y el archivo existe; si no, null.
+     */
+    public function deviconName(): ?string
+    {
+        return self::validDevicon($this->icon);
+    }
+
+    public static function validDevicon(?string $icon): ?string
+    {
+        if (! $icon || ! preg_match('/^devicon:([a-z0-9-]{1,50})$/', $icon, $m)) {
+            return null;
+        }
+
+        return is_file(public_path("devicons/{$m[1]}.svg")) ? $m[1] : null;
+    }
+
     public function isSubtopic(): bool
     {
         return $this->parent_id !== null;

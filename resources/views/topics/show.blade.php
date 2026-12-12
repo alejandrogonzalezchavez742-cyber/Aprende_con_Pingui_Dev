@@ -14,7 +14,7 @@
         </nav>
 
         <header class="mt-5 flex items-start gap-4">
-            <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ice text-3xl" aria-hidden="true">{{ $topic->icon ?: '🧊' }}</div>
+            <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ice text-3xl" aria-hidden="true"><x-topic-icon :topic="$topic" /></div>
             <div>
                 <h1 class="text-3xl font-extrabold tracking-tight sm:text-5xl">{{ $activeSub?->name ?? $topic->name }}</h1>
                 @if ($activeSub)

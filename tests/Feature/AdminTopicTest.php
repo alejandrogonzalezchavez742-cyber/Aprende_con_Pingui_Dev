@@ -6,6 +6,7 @@ use App\Models\Post;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class AdminTopicTest extends TestCase
@@ -102,5 +103,53 @@ class AdminTopicTest extends TestCase
         $this->actingAs($this->admin)
             ->post(route('admin.topics.store'), ['name' => '', 'slug' => '../../etc', 'description' => str_repeat('a', 400), 'parent_id' => 9999])
             ->assertSessionHasErrors(['name', 'description', 'parent_id']);
+    }
+
+    public function test_topic_can_use_a_devicon_logo(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.topics.store'), ['name' => 'PHP', 'slug' => 'php', 'icon' => 'devicon:php'])
+            ->assertSessionHasNoErrors();
+
+        $this->get('/')->assertSee('devicons/php.svg', false);
+        $this->get(route('topics.show', 'php'))->assertSee('devicons/php.svg', false);
+    }
+
+    public function test_emoji_icons_still_work(): void
+    {
+        $this->actingAs($this->admin)->post(route('admin.topics.store'), ['name' => 'Python', 'icon' => '🐍'])->assertSessionHasNoErrors();
+
+        $this->get('/')->assertSee('🐍');
+    }
+
+    /**
+     * @return array<string, array{0: string}>
+     */
+    public static function badIcons(): array
+    {
+        return [
+            'logo inexistente' => ['devicon:no-existe-esto'],
+            'ruta con ../' => ['devicon:../../.env'],
+            'mayúsculas/raros' => ['devicon:PHP<script>'],
+            'html' => ['<img src=x onerror=alert(1)>'],
+            'texto largo' => ['esto no es un emoji'],
+        ];
+    }
+
+    #[DataProvider('badIcons')]
+    public function test_invalid_icons_are_rejected(string $icon): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.topics.store'), ['name' => 'Malo', 'icon' => $icon])
+            ->assertSessionHasErrors('icon');
+        $this->assertDatabaseMissing('topics', ['name' => 'Malo']);
+    }
+
+    public function test_topic_form_has_the_logo_picker(): void
+    {
+        $this->actingAs($this->admin)->get(route('admin.topics.create'))
+            ->assertOk()
+            ->assertSee('data-icon-picker', false)
+            ->assertSee('devicons/index.json', false);
     }
 }
