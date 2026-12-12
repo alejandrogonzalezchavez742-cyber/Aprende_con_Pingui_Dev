@@ -234,7 +234,7 @@ tests/Feature/            tests
 
 ## Trabajar con Git y GitHub
 
-La guía completa en español está en [`GUIA-GIT-GITHUB.txt`](GUIA-GIT-GITHUB.txt). Lo esencial:
+Lo esencial (y en la web hay temas completos de **Git** y **GitHub**):
 
 **El ciclo de cada día**
 
