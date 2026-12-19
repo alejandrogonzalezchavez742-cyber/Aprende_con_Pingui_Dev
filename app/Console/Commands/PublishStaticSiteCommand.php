@@ -92,12 +92,12 @@ class PublishStaticSiteCommand extends Command
     }
 
     /**
-     * Vacía la carpeta de destino, conservando solo el historial de Git (.git).
+     * Vacía la carpeta de destino, conservando el historial de Git (.git) y la CI de GitHub (.github).
      */
     private function cleanDestination(): void
     {
         $this->files->ensureDirectoryExists($this->out);
-        foreach (array_diff(scandir($this->out), ['.', '..', '.git']) as $entry) {
+        foreach (array_diff(scandir($this->out), ['.', '..', '.git', '.github']) as $entry) {
             $path = $this->out.DIRECTORY_SEPARATOR.$entry;
             is_dir($path) ? $this->files->deleteDirectory($path) : $this->files->delete($path);
         }
@@ -266,7 +266,7 @@ class PublishStaticSiteCommand extends Command
 
         $leaks = [];
         foreach ($this->files->allFiles($this->out) as $file) {
-            if (str_contains($file->getPathname(), DIRECTORY_SEPARATOR.'.git'.DIRECTORY_SEPARATOR) || ! in_array($file->getExtension(), ['html', 'json', 'js', 'css', 'txt', 'md'], true)) {
+            if (str_starts_with($file->getRelativePathname(), '.git') || ! in_array($file->getExtension(), ['html', 'json', 'js', 'css', 'txt', 'md'], true)) {
                 continue;
             }
             $content = $this->files->get($file->getPathname());

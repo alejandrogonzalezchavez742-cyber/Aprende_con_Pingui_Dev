@@ -126,16 +126,19 @@ class PublishStaticSiteTest extends TestCase
         $this->assertSame('css', $index[0]['root']);
     }
 
-    public function test_previous_export_files_are_removed_but_git_history_is_kept(): void
+    public function test_previous_export_files_are_removed_but_git_history_and_ci_are_kept(): void
     {
         mkdir($this->out.'/.git', 0777, true);
         file_put_contents($this->out.'/.git/HEAD', 'ref: refs/heads/main');
+        mkdir($this->out.'/.github/workflows', 0777, true);
+        file_put_contents($this->out.'/.github/workflows/verificar-pr.yml', 'name: CI');
         mkdir($this->out.'/aprende/leccion-borrada', 0777, true);
         file_put_contents($this->out.'/aprende/leccion-borrada/index.html', 'vieja');
 
         $this->export();
 
         $this->assertFileExists($this->out.'/.git/HEAD');
+        $this->assertFileExists($this->out.'/.github/workflows/verificar-pr.yml');
         $this->assertFileDoesNotExist($this->out.'/aprende/leccion-borrada/index.html');
     }
 }
