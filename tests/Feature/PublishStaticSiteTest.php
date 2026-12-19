@@ -126,6 +126,16 @@ class PublishStaticSiteTest extends TestCase
         $this->assertSame('css', $index[0]['root']);
     }
 
+    public function test_publishing_to_a_folder_that_is_not_a_git_repository_fails_without_touching_it(): void
+    {
+        mkdir($this->out.'/aprende/leccion', 0777, true);
+        file_put_contents($this->out.'/aprende/leccion/index.html', 'actual');
+
+        $this->artisan('pingui:publicar', ['--destino' => $this->out, '--base' => '/demo'])->assertFailed();
+
+        $this->assertFileExists($this->out.'/aprende/leccion/index.html');
+    }
+
     public function test_previous_export_files_are_removed_but_git_history_and_ci_are_kept(): void
     {
         mkdir($this->out.'/.git', 0777, true);

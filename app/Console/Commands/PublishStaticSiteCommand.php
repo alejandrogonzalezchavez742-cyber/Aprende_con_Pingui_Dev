@@ -31,6 +31,9 @@ class PublishStaticSiteCommand extends Command
     /** Raíz ficticia con la que se generan las URLs antes de convertirlas a la ruta final. */
     private const ROOT = 'https://pingui.export';
 
+    /** Rama protegida de GitHub Pages: solo recibe cambios mediante PR. */
+    private const MAIN_BRANCH = 'main';
+
     private string $out;
 
     private string $base;
@@ -51,6 +54,10 @@ class PublishStaticSiteCommand extends Command
         if (is_file(public_path('hot'))) {
             $this->error('Está corriendo "npm run dev". Detenlo y ejecuta "npm run build" antes de publicar.');
 
+            return self::FAILURE;
+        }
+
+        if (! $this->option('sin-subir') && ! $this->syncWithGitHub()) {
             return self::FAILURE;
         }
 
@@ -283,40 +290,89 @@ class PublishStaticSiteCommand extends Command
         return array_values(array_unique($leaks));
     }
 
-    private function pushToGitHub(): int
+    /**
+     * Deja el repositorio de destino en main y al día con GitHub antes de generar nada,
+     * para que la rama de la publicación salga de la versión más reciente y no choque al unirse.
+     */
+    private function syncWithGitHub(): bool
     {
         if (! is_dir($this->out.'/.git')) {
             $this->error("{$this->out} no es un repositorio de Git. Clónalo primero (git clone …).");
 
-            return self::FAILURE;
+            return false;
         }
 
-        $git = fn (array $args) => tap(new Process(['git', ...$args], $this->out), fn (Process $p) => $p->setTimeout(300)->run());
+        foreach ([['git', 'switch', self::MAIN_BRANCH], ['git', 'pull', '--ff-only', 'origin', self::MAIN_BRANCH]] as $command) {
+            if (! $this->runInDestination($command)) {
+                $this->error('No se pudo actualizar '.self::MAIN_BRANCH." en {$this->out}. Revisa ese repositorio (cambios sin guardar o historial distinto al de GitHub).");
 
-        $git(['add', '-A']);
-        if (trim($git(['status', '--porcelain'])->getOutput()) === '') {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * main está protegida: la publicación viaja en una rama propia y entra por un PR
+     * que GitHub une solo (auto-merge) cuando la CI da ✅. Al unirse, GitHub Pages la publica.
+     */
+    private function pushToGitHub(): int
+    {
+        $this->runInDestination(['git', 'add', '-A']);
+        if (trim($this->process(['git', 'status', '--porcelain'])->getOutput()) === '') {
             $this->info('No hay cambios que publicar: la web ya está al día.');
 
             return self::SUCCESS;
         }
 
         $message = $this->option('mensaje') ?: 'Publicación '.now()->format('Y-m-d H:i');
-        $commit = $git(['commit', '-m', $message]);
-        if (! $commit->isSuccessful()) {
-            $this->error($commit->getErrorOutput() ?: $commit->getOutput());
+        $branch = 'publicacion/'.now()->format('Y-m-d-His');
 
-            return self::FAILURE;
+        $steps = [
+            ['git', 'switch', '-c', $branch],
+            ['git', 'commit', '-m', $message],
+            ['git', 'push', '-u', 'origin', $branch],
+            ['gh', 'pr', 'create', '--base', self::MAIN_BRANCH, '--head', $branch, '--title', $message,
+                '--body', 'Publicación generada con `php artisan pingui:publicar`. Se une sola cuando la CI da ✅.'],
+            ['gh', 'pr', 'merge', $branch, '--auto', '--merge', '--delete-branch'],
+        ];
+        foreach ($steps as $command) {
+            if (! $this->runInDestination($command)) {
+                $this->runInDestination(['git', 'switch', self::MAIN_BRANCH]);
+
+                return self::FAILURE;
+            }
         }
 
-        $push = $git(['push', '-u', 'origin', 'HEAD']);
-        if (! $push->isSuccessful()) {
-            $this->error($push->getErrorOutput());
-
-            return self::FAILURE;
-        }
-
-        $this->info('✓ Subido a GitHub. GitHub Pages lo publicará en 1 o 2 minutos.');
+        $this->runInDestination(['git', 'switch', self::MAIN_BRANCH]);
+        $this->info("✓ PR abierto desde {$branch}. Cuando la CI dé ✅ se une solo y GitHub Pages lo publica en 1 o 2 minutos.");
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Ejecuta un comando en el repositorio de destino; si falla, muestra el error y devuelve false.
+     *
+     * @param  list<string>  $command
+     */
+    private function runInDestination(array $command): bool
+    {
+        $process = $this->process($command);
+        if ($process->isSuccessful()) {
+            return true;
+        }
+
+        $this->error(implode(' ', array_slice($command, 0, 3)).' falló: '.trim($process->getErrorOutput() ?: $process->getOutput()));
+
+        return false;
+    }
+
+    /**
+     * @param  list<string>  $command
+     */
+    private function process(array $command): Process
+    {
+        return tap(new Process($command, $this->out), fn (Process $process) => $process->setTimeout(300)->run());
     }
 }
