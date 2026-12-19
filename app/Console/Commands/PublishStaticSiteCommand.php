@@ -69,7 +69,9 @@ class PublishStaticSiteCommand extends Command
         $images = $this->copyAssets();
         $this->writeSearchIndex();
         $this->files->put($this->out.'/.nojekyll', '');
-        $this->files->put($this->out.'/README.md', "# Aprende con Pingui Dev\n\nVersión pública generada automáticamente con `php artisan pingui:publicar`.\nNo edites estos archivos a mano: los cambios se hacen en el panel de administración.\n");
+        if (! is_file($this->out.'/README.md')) {
+            $this->files->put($this->out.'/README.md', "# Aprende con Pingui Dev\n\nVersión pública generada automáticamente con `php artisan pingui:publicar`.\n");
+        }
 
         if ($leaks = $this->findSecrets()) {
             $this->error('Se detuvo la publicación: aparecen datos privados en '.implode(', ', $leaks));
@@ -99,12 +101,13 @@ class PublishStaticSiteCommand extends Command
     }
 
     /**
-     * Vacía la carpeta de destino, conservando el historial de Git (.git) y la CI de GitHub (.github).
+     * Vacía la carpeta de destino, conservando lo que se mantiene a mano en el repo de GitHub Pages:
+     * el historial de Git (.git), la CI (.github) y el README.
      */
     private function cleanDestination(): void
     {
         $this->files->ensureDirectoryExists($this->out);
-        foreach (array_diff(scandir($this->out), ['.', '..', '.git', '.github']) as $entry) {
+        foreach (array_diff(scandir($this->out), ['.', '..', '.git', '.github', 'README.md']) as $entry) {
             $path = $this->out.DIRECTORY_SEPARATOR.$entry;
             is_dir($path) ? $this->files->deleteDirectory($path) : $this->files->delete($path);
         }

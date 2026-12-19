@@ -142,6 +142,7 @@ class PublishStaticSiteTest extends TestCase
         file_put_contents($this->out.'/.git/HEAD', 'ref: refs/heads/main');
         mkdir($this->out.'/.github/workflows', 0777, true);
         file_put_contents($this->out.'/.github/workflows/verificar-pr.yml', 'name: CI');
+        file_put_contents($this->out.'/README.md', '# README propio');
         mkdir($this->out.'/aprende/leccion-borrada', 0777, true);
         file_put_contents($this->out.'/aprende/leccion-borrada/index.html', 'vieja');
 
@@ -149,6 +150,7 @@ class PublishStaticSiteTest extends TestCase
 
         $this->assertFileExists($this->out.'/.git/HEAD');
         $this->assertFileExists($this->out.'/.github/workflows/verificar-pr.yml');
+        $this->assertSame('# README propio', $this->read('README.md'));
         $this->assertFileDoesNotExist($this->out.'/aprende/leccion-borrada/index.html');
     }
 }
