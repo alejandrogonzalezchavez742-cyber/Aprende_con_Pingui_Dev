@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Carpeta local del repositorio de GitHub Pages donde escribe `pingui:publicar`.
+    'pingui' => [
+        'destino' => env('PINGUI_PUBLICAR_DESTINO') ?: dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'Aprende_con_Pingui_Dev_V2',
+    ],
+
 ];

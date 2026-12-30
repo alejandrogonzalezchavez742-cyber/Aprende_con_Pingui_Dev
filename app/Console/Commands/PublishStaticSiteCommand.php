@@ -21,7 +21,7 @@ use Symfony\Component\Process\Process;
 class PublishStaticSiteCommand extends Command
 {
     protected $signature = 'pingui:publicar
-        {--destino= : Carpeta del repositorio de GitHub Pages (por defecto ../Aprende_con_Pingui_Dev_V2)}
+        {--destino= : Carpeta del repositorio de GitHub Pages (por defecto PINGUI_PUBLICAR_DESTINO del .env)}
         {--base=/Aprende_con_Pingui_Dev_V2 : Ruta donde vive la web en GitHub Pages ("" si usas dominio propio)}
         {--sin-subir : Solo genera los archivos, sin hacer commit ni push}
         {--mensaje= : Mensaje del commit}';
@@ -43,7 +43,7 @@ class PublishStaticSiteCommand extends Command
     public function handle(Filesystem $files): int
     {
         $this->files = $files;
-        $this->out = rtrim($this->option('destino') ?: dirname(base_path()).DIRECTORY_SEPARATOR.'Aprende_con_Pingui_Dev_V2', '\\/');
+        $this->out = rtrim($this->option('destino') ?: (string) config('services.pingui.destino'), '\\/');
         $this->base = rtrim((string) $this->option('base'), '/');
 
         if (! is_file(public_path('build/manifest.json'))) {
