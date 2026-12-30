@@ -106,4 +106,18 @@ class PublicSiteTest extends TestCase
         $this->get(route('posts.show', $lessons[2]))
             ->assertSeeInOrder(['Sigue aprendiendo', 'Lección número 4', 'Lección número 5', 'Lección número 2', 'Lección número 1']);
     }
+
+    public function test_lesson_sidebar_lists_every_subtopic_with_its_lessons(): void
+    {
+        $root = Topic::factory()->create(['name' => 'Tema raíz']);
+        $first = Topic::factory()->create(['parent_id' => $root->id, 'name' => 'Subtema uno', 'position' => 1]);
+        $second = Topic::factory()->create(['parent_id' => $root->id, 'name' => 'Subtema dos', 'position' => 2]);
+        $current = Post::factory()->for($first)->create(['title' => 'Lección del uno', 'published_at' => now()->subDays(2)]);
+        Post::factory()->for($second)->create(['title' => 'Lección del dos', 'published_at' => now()->subDay()]);
+
+        $this->get(route('posts.show', $current))
+            ->assertSeeInOrder(['Subtemas de Tema raíz', 'Subtema uno', 'Lección del uno', 'Subtema dos', 'Lección del dos'])
+            ->assertSee('aria-current="page"', false)
+            ->assertDontSee('Sigue aprendiendo');
+    }
 }

@@ -14,6 +14,14 @@ class PostController extends Controller
 
         $post->load('topic.parent', 'topic.children');
 
+        // Índice lateral: todos los subtemas del tema con todas sus lecciones, no solo
+        // las del subtema de esta lección.
+        $root = $post->topic->parent ?? $post->topic;
+        $root->load(['children.posts' => fn ($query) => $query->published()
+            ->oldest('published_at')
+            ->oldest('id')
+            ->select(['id', 'topic_id', 'title', 'slug', 'published_at'])]);
+
         // "Sigue aprendiendo": las lecciones que vienen después en el orden del curso;
         // si es de las últimas, se completa con las anteriores.
         $sameTopic = Post::published()
@@ -28,6 +36,6 @@ class PostController extends Controller
 
         $related = $next->concat($previous->reverse())->take(4)->values();
 
-        return view('posts.show', compact('post', 'related'));
+        return view('posts.show', compact('post', 'root', 'related'));
     }
 }

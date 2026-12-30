@@ -4,7 +4,6 @@
 @section('description', $post->excerpt)
 
 @section('content')
-    @php($root = $post->topic->parent ?? $post->topic)
     <div class="article-layout">
         <article>
             <header class="article-head">
@@ -26,17 +25,27 @@
             <div class="prose-pingui mt-8">{!! $post->body !!}</div>
         </article>
 
-        <aside class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
+        <aside class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
             <x-search-form :action="route('topics.show', $root)" placeholder="Buscar en {{ $root->name }}" />
             @if ($root->children->isNotEmpty())
-                <div class="aside-box">
+                <nav class="aside-box aside-index" aria-label="Subtemas de {{ $root->name }}">
                     <h2>Subtemas de {{ $root->name }}</h2>
                     @foreach ($root->children as $sub)
-                        <a href="{{ route('topics.show', $root) }}?sub={{ urlencode($sub->slug) }}" @if($sub->is($post->topic)) aria-current="true" @endif>{{ $sub->name }}</a>
+                        <div class="aside-group">
+                            <a class="aside-group-title" href="{{ route('topics.show', $root) }}?sub={{ urlencode($sub->slug) }}" @if($sub->is($post->topic)) aria-current="true" @endif>
+                                {{ $sub->name }} <span class="opacity-60">{{ $sub->posts->count() }}</span>
+                            </a>
+                            @if ($sub->posts->isNotEmpty())
+                                <ol>
+                                    @foreach ($sub->posts as $item)
+                                        <li><a href="{{ route('posts.show', $item) }}" @if($item->is($post)) aria-current="page" @endif>{{ $item->title }}</a></li>
+                                    @endforeach
+                                </ol>
+                            @endif
+                        </div>
                     @endforeach
-                </div>
-            @endif
-            @if ($related->isNotEmpty())
+                </nav>
+            @elseif ($related->isNotEmpty())
                 <div class="aside-box">
                     <h2>Sigue aprendiendo</h2>
                     @foreach ($related as $item)

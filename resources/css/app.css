@@ -129,6 +129,13 @@
 .aside-box h2 { @apply mb-3 text-sm font-bold uppercase tracking-wider text-muted; }
 .aside-box a { @apply block rounded-xl px-3 py-2 text-[15px] text-ink-2; }
 .aside-box a:hover, .aside-box a[aria-current] { @apply bg-ice text-ink; }
+.aside-group + .aside-group { @apply mt-2 border-t border-line pt-2; }
+.aside-index .aside-group-title { @apply font-semibold text-ink; }
+.aside-index .aside-group-title[aria-current] { @apply bg-transparent; }
+.aside-index .aside-group-title:hover { @apply bg-ice; }
+.aside-index ol { @apply mt-1 ml-3 border-l border-line pl-2; }
+.aside-index ol a { @apply py-1.5 text-sm leading-snug; }
+.aside-index ol a[aria-current="page"] { @apply bg-ice font-semibold text-ink; }
 
 .prose-pingui { font-family: var(--font-serif); font-size: 1.125rem; line-height: 1.75; color: #1d2b40; max-width: 70ch; }
 .prose-pingui > * + * { margin-top: 1.1em; }
